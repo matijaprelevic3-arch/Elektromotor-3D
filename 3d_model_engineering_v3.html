@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="sr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VECTOR — Engineering 3D</title>
+<style>
+:root{--bg:#080d13;--panel:#111a24;--line:#263646;--txt:#edf4fa;--muted:#91a5b7;--cyan:#54d6ce;--gold:#e3b36b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:14px/1.45 Inter,system-ui,Arial}
+header{height:auto;min-height:68px;padding:14px 22px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px;background:#0c131c}
+.brand{display:flex;align-items:center;gap:12px}.mark{width:35px;height:35px;border:1px solid #3c7779;border-radius:10px;display:grid;place-items:center;color:var(--cyan);font-weight:900}
+h1{font-size:16px;letter-spacing:.13em;margin:0}.sub{font-size:11px;color:var(--muted);letter-spacing:.08em}
+main{display:grid;grid-template-columns:minmax(0,1fr) 340px;min-height:calc(100vh - 68px)}
+#stage{position:relative;min-height:680px;background:radial-gradient(ellipse at 48% 42%,#1a2c39 0,#0c151e 60%,#080d13 100%);overflow:hidden}
+canvas{display:block;width:100%;height:100%;touch-action:none}
+#watermark{position:absolute;left:20px;bottom:16px;color:#78909f;font-size:10px;letter-spacing:.13em;pointer-events:none}
+#hint{position:absolute;right:18px;top:16px;color:#a8bbc9;font-size:11px;background:#0b131bcc;border:1px solid #314353;border-radius:8px;padding:8px 11px}
+aside{background:var(--panel);border-left:1px solid var(--line);padding:18px;display:flex;flex-direction:column;gap:15px;overflow:auto}
+section{border-bottom:1px solid var(--line);padding-bottom:14px}section:last-child{border:0}
+h2{font-size:10px;color:#89a4b8;letter-spacing:.16em;text-transform:uppercase;margin:0 0 10px}
+button{background:#1a2a38;color:#eaf4fa;border:1px solid #344b5c;border-radius:8px;padding:10px 12px;font-weight:650;font-size:12px;cursor:pointer;margin:3px 2px 3px 0}
+button:hover,button.active{border-color:var(--cyan);background:#153b40}button.wide{width:100%;text-align:left}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+.note{color:var(--muted);font-size:11px}.legend{display:grid;grid-template-columns:1fr 1fr;gap:7px;font-size:11px;color:#c4d2dc}
+.sw{display:inline-block;width:17px;height:4px;border-radius:4px;margin:0 6px 2px 0}
+.item{padding:8px 9px;border:1px solid #263b4b;border-radius:8px;margin:5px 0;background:#0d1720}
+.item b{font-size:12px;display:block}.item small{color:#9db0be;font-size:10px}
+#tooltip{position:absolute;display:none;pointer-events:none;background:#071018ed;border:1px solid #55c9c2;border-radius:7px;padding:7px 9px;font-size:11px;z-index:3}
+@media(max-width:850px){main{grid-template-columns:1fr}#stage{height:64vh;min-height:420px}aside{border-left:0;border-top:1px solid var(--line)}header{padding:12px 14px}}
+</style></head>
+<body>
+<header><div class="brand"><div class="mark">V</div><div><h1>VECTOR / ENGINEERING VISUALIZATION</h1><div class="sub">MOTORIZED CABLE RESISTANCE SYSTEM · CONCEPT V3</div></div></div><div class="sub">INTERACTIVE 3D · COMPONENT & HARNESS VIEW</div></header>
+<main><div id="stage"><div id="hint">Drag: rotate &nbsp;·&nbsp; Wheel / pinch: zoom &nbsp;·&nbsp; Click component: identify</div><div id="watermark">VISUAL CONCEPT · NOT A MANUFACTURING OR WIRING DRAWING</div><div id="tooltip"></div></div>
+<aside>
+<section><h2>Assembly states</h2><div class="grid"><button id="assembled" class="active">Assembled</button><button id="strip">Remove enclosure</button><button id="explode">Exploded view</button><button id="reset">Reset camera</button></div><p class="note">„Remove enclosure“ sklanja samo spoljne panele. Unutrašnji sklop, nosači i kablovski snop ostaju na svojim pozicijama.</p></section>
+<section><h2>Component inspection</h2><button class="wide" data-show="all">Show complete assembly</button><div id="componentButtons"></div></section>
+<section><h2>Electrical harness — visual routing</h2><div class="legend">
+<div><i class="sw" style="background:#e74c3c"></i>DC supply / power</div><div><i class="sw" style="background:#e9c64a"></i>Control signal</div>
+<div><i class="sw" style="background:#49a9ff"></i>Communication</div><div><i class="sw" style="background:#e7e7e7"></i>Ground / return</div>
+<div><i class="sw" style="background:#44c58a"></i>Sensor / auxiliary</div><div><i class="sw" style="background:#d58bff"></i>Motor phase group</div>
+</div><p class="note">Боје и путање су визуелна идентификација група каблова, не шема за повезивање на пинове. Стварни прикључци зависе од тачних модела драјвера, мотора и контролних плоча.</p></section>
+<section><h2>Known hardware list</h2>
+<div class="item"><b>01 · Motor — 1500 W</b><small>Metal housing, cooling fins, shaft, mounting feet.</small></div>
+<div class="item"><b>02 · Motor driver</b><small>Power module with heatsink, terminals and status indicators. Exact model not yet specified.</small></div>
+<div class="item"><b>03 · ESP32 development board</b><small>Main controller module; USB connector, antenna area, pin headers and shielded module.</small></div>
+<div class="item"><b>04 · MAX3485 transceiver module</b><small>RS-485 communication interface board.</small></div>
+<div class="item"><b>05 · NC × 2 modules</b><small>Two separate modules shown as supplied; function/model needs confirmation.</small></div>
+<div class="item"><b>06 · Braking / power resistor</b><small>Illustrative finned resistor assembly; rating and wiring require specification.</small></div>
+<div class="item"><b>07 · Cable drum + 4:1 transmission</b><small>Drum, flanges, shaft, bearings, belt/pulley representation and cable path.</small></div>
+<div class="item"><b>08 · Cable outlet + cable</b><small>Guided cable path, fairlead, outer sleeve and handle.</small></div>
+<p class="note">Неименовани модули су означени онако како су наведени у пројекту. Не претпостављам њихову функцију без ознаке са плочице или фотографије.</p>
+</section>
+<section><h2>Design envelope</h2><div class="legend"><span>Enclosure</span><b>650 × 450 × 380 mm</b><span>Motor</span><b>1500 W</b><span>Transmission</span><b>4:1 concept</b><span>Outlet</span><b>Front face</b></div></section>
+</aside></main>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script><script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+(()=>{
+const host=document.getElementById('stage'),tip=document.getElementById('tooltip');
+if(!window.THREE||!THREE.OrbitControls){host.insertAdjacentHTML('beforeend','<p style="padding:30px">Three.js nije učitan — provjerite internet vezu.</p>');return}
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x0c151e);
+const camera=new THREE.PerspectiveCamera(38,1,.1,200);camera.position.set(10,7.2,11);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;host.appendChild(renderer.domElement);
+const controls=new THREE.OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.target.set(0,0,0);
+scene.add(new THREE.HemisphereLight(0xc8e3f4,0x17212a,2.0));
+const key=new THREE.DirectionalLight(0xffffff,2.7);key.position.set(7,11,8);key.castShadow=true;scene.add(key);
+const rim=new THREE.DirectionalLight(0x53c9d1,1.5);rim.position.set(-8,5,-7);scene.add(rim);
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(100,100),new THREE.MeshStandardMaterial({color:0x0a1118,roughness:.85}));floor.rotation.x=-Math.PI/2;floor.position.y=-2.2;floor.receiveShadow=true;scene.add(floor);
+const grid=new THREE.GridHelper(22,44,0x29404d,0x1b2b36);grid.position.y=-2.19;scene.add(grid);
+const M=(c,metal=.2,rough=.5)=>new THREE.MeshStandardMaterial({color:c,metalness:metal,roughness:rough});
+const mats={black:M(0x17232c,.55,.35),case:M(0x263944,.78,.28),edge:M(0x6c8794,.8,.23),silver:M(0xaebdc5,.86,.22),steel:M(0x657985,.82,.27),motor:M(0x263d49,.75,.3),copper:M(0xb87542,.72,.3),pcb:M(0x126044,.25,.42),green:M(0x32b985,.35,.35),blue:M(0x286d9b,.45,.35),chip:M(0x10171d,.25,.3),red:M(0xc7463e,.25,.3),yellow:M(0xe3bd4e,.25,.4),rubber:M(0x090d11,.05,.85),white:M(0xdde5e8,.2,.35)};
+const root=new THREE.Group();scene.add(root);const groups={};const selectable=[];
+function G(id,label,desc){let g=new THREE.Group();root.add(g);g.userData={id,label,desc};groups[id]=g;selectable.push(g);return g}
+function mesh(g,geo,mat,pos,rot){let o=new THREE.Mesh(geo,mat);o.position.set(...pos);if(rot)o.rotation.set(...rot);o.castShadow=true;o.receiveShadow=true;o.userData=g.userData;g.add(o);return o}
+function B(g,p,s,m){return mesh(g,new THREE.BoxGeometry(...s),m,p)}
+function C(g,p,r1,r2,h,m,axis='y',n=32){let o=mesh(g,new THREE.CylinderGeometry(r1,r2,h,n),m,p);if(axis==='z')o.rotation.x=Math.PI/2;if(axis==='x')o.rotation.z=Math.PI/2;return o}
+function wire(g,pts,r,color){let curve=new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(...p)));let o=mesh(g,new THREE.TubeGeometry(curve,Math.max(24,pts.length*10),r,8,false),M(color,.25,.38),[0,0,0]);return o}
+function label(g,text,pos,color='#e9f5f7'){let c=document.createElement('canvas'),ctx=c.getContext('2d');c.width=512;c.height=128;ctx.fillStyle='#0b1720';ctx.strokeStyle=color;ctx.lineWidth=5;ctx.roundRect(4,4,504,120,16);ctx.fill();ctx.stroke();ctx.fillStyle=color;ctx.font='bold 36px Arial';ctx.fillText(text,22,78);let tex=new THREE.CanvasTexture(c);let s=new THREE.Sprite(new THREE.SpriteMaterial({map:tex,transparent:true,depthTest:false}));s.position.set(...pos);s.scale.set(2.4,.6,1);g.add(s)}
+// chassis and subframe
+const chassis=G('chassis','Internal chassis','Rigid internal mounting frame and component rails.');
+B(chassis,[0,-1.72,0],[5.9,.22,3.8],mats.black);
+for(let x of [-2.55,2.55])for(let z of [-1.55,1.55]){B(chassis,[x,-1.92,z],[.28,.18,.28],mats.silver);B(chassis,[x,-1.42,z],[.16,.45,.16],mats.steel)}
+for(let x of [-2.5,-1.25,0,1.25,2.5])B(chassis,[x,-1.48,0],[.07,.34,3.35],mats.edge);
+B(chassis,[0,-1.26,0],[5.45,.1,3.45],mats.steel);
+// removable exterior shell panels individually
+const shell=G('shell','Outer enclosure','Removable cosmetic panels. Removing these does not move internal hardware.');
+B(shell,[0,.22,-1.94],[6.5,3.65,.12],mats.case);
+B(shell,[-3.18,.22,0],[.14,3.65,3.9],mats.case);B(shell,[3.18,.22,0],[.14,3.65,3.9],mats.case);
+B(shell,[0,2.02,0],[6.5,.13,3.95],mats.case);
+B(shell,[0,-1.56,0],[6.5,.12,3.95],mats.black);
+for(let side of [-1,1])for(let i=0;i<12;i++)B(shell,[side*3.255,.0+i*.14,-.15],[.018,.045,1.3],mats.edge);
+B(shell,[0,.15,1.96],[6.5,3.55,.12],mats.case);
+C(shell,[0,-.5,2.08],.35,.35,.22,mats.silver,'z');C(shell,[0,-.5,2.22],.24,.24,.1,mats.rubber,'z');
+C(shell,[-2.7,1.35,2.08],.13,.13,.15,mats.green,'z');C(shell,[2.7,1.1,2.08],.25,.25,.18,mats.red,'z');
+// motor detailed assembly
+const motor=G('motor','01 · Motor 1500 W','Motor housing, cooling ribs, end bell, shaft, feet and terminal box.');
+B(motor,[-1.72,-.15,-.92],[2.05,1.38,1.45],mats.motor);
+C(motor,[-.58,-.15,-.92],.62,.62,.42,mats.steel,'x');C(motor,[-.3,-.15,-.92],.22,.22,.72,mats.silver,'x');C(motor,[.08,-.15,-.92],.13,.13,.22,mats.edge,'x');
+for(let i=0;i<14;i++){let x=-2.65+i*.14;B(motor,[x,-.15,-1.68],[.055,1.08,.12],mats.edge)}
+C(motor,[-2.78,-.15,-.92],.48,.48,.18,mats.black,'x');
+B(motor,[-2.2,.72,-.92],[.7,.42,.68],mats.steel);B(motor,[-2.2,.96,-.92],[.45,.07,.42],mats.black);
+for(let x of [-2.4,-1.1]){B(motor,[x,-.98,-.92],[.25,.28,.42],mats.silver);B(motor,[x,-1.12,-.92],[.38,.08,.48],mats.black)}
+label(motor,'1500 W MOTOR',[-1.7,1.05,-.8]);
+// transmission guarded belt/pulley visual
+const driveMech=G('transmission','02 · 4:1 transmission','Illustrative pulley ratio, shaft alignment and belt path; final ratio depends on selected pulley diameters.');
+C(driveMech,[-.1,-.15,-.1],.36,.36,.28,mats.silver,'x');C(driveMech,[1.35,-.15,-.1],.9,.9,.34,mats.copper,'x');
+C(driveMech,[1.35,-.15,-.1],.15,.15,1.35,mats.silver,'x');
+wire(driveMech,[[-.1,.21,-.25],[.25,.42,-.25],[.8,.55,-.25],[1.35,.75,-.25]],.07,0x151a1d);
+wire(driveMech,[[-.1,-.51,-.25],[.25,-.72,-.25],[.8,-.85,-.25],[1.35,-1.05,-.25]],.07,0x151a1d);
+B(driveMech,[.65,-.15,-.1],[2.25,.13,1.05],mats.black);
+// drum and bearings
+const drum=G('drum','03 · Cable drum & bearings','Flanged drum, core, shaft, bearing blocks and visible cable winding.');
+C(drum,[1.35,-.15,1.02],.78,.78,1.12,mats.steel,'x');C(drum,[1.35,-.15,.42],.96,.96,.14,mats.black,'x');C(drum,[1.35,-.15,1.62],.96,.96,.14,mats.black,'x');
+C(drum,[1.35,-.15,1.02],.18,.18,1.65,mats.silver,'x');
+for(let i=0;i<12;i++){let a=i*Math.PI*2/12;let x=1.35+Math.cos(a)*.7,y=-.15+Math.sin(a)*.7;wire(drum,[[x,y,.52],[x,y,1.52]],.025,0x9baab1)}
+for(let i=0;i<8;i++)C(drum,[1.35,-.15,.65+i*.105],.81,.81,.035,mats.rubber,'x',48);
+for(let z of [.25,1.8]){B(drum,[1.35,-1.1,z],[.65,.45,.3],mats.black);C(drum,[1.35,-.88,z],.24,.24,.22,mats.silver,'x')}
+// cable route and handle
+const cable=G('cable','04 · Cable, guide and handle','Continuous visible cable route from drum to fairlead, external cable and handle.');
+wire(cable,[[1.35,-.15,1.86],[1.0,-.25,2.02],[.55,-.4,2.02],[.2,-.5,2.15],[0,-.5,2.35],[0,-.5,3.3],[0,-.5,4.3],[0,-.5,5.15]],.045,0xb8c3c9);
+C(cable,[0,-.5,2.22],.2,.2,.32,mats.silver,'z');C(cable,[0,-.5,2.38],.12,.12,.08,mats.rubber,'z');
+C(cable,[0,-.5,5.12],.12,.12,.32,mats.black,'y');B(cable,[0,-.5,5.36],[.22,.72,.22],mats.black);B(cable,[0,-.5,5.75],[.62,.13,.18],mats.silver);
+for(let x of [-.25,.25])C(cable,[x,-.5,5.75],.07,.07,.2,mats.rubber,'z');
+// electronics tray and modules
+const electronics=G('electronics','Electronics mounting tray','Isolated electronics tray with controller, communication board, NC modules and resistor.');
+B(electronics,[-1.75,.82,1.0],[2.85,.14,1.8],mats.black);
+for(let x of [-3,-.5])for(let z of [.25,1.75])B(electronics,[x,.68,z],[.12,.18,.12],mats.silver);
+// ESP32 board, header rows, shield and USB
+const esp=G('esp32','05 · ESP32 controller','ESP32 development board: RF module/shield, USB connector, dual header rows and status LED. Board model is illustrative.');
+B(esp,[-2.25,1.03,.85],[1.3,.12,.72],mats.pcb);B(esp,[-2.25,1.12,.85],[.56,.08,.43],mats.chip);
+B(esp,[-2.25,1.18,.86],[.4,.04,.28],mats.edge);
+for(let i=0;i<14;i++){let x=-2.82+i*.088;B(esp,[x,1.13,.48],[.035,.12,.055],mats.silver);B(esp,[x,1.13,1.22],[.035,.12,.055],mats.silver)}
+B(esp,[-1.56,1.08,.85],[.18,.17,.3],mats.silver);B(esp,[-2.25,1.18,.55],[.22,.035,.09],mats.blue);C(esp,[-1.7,1.18,1.12],.035,.035,.03,mats.red);
+label(esp,'ESP32',[-2.25,1.52,.85]);
+// MAX3485 board
+const rs=G('max3485','06 · MAX3485 RS-485','MAX3485 transceiver breakout, IC package, terminal block and pin headers.');
+B(rs,[-.8,1.02,.55],[.82,.12,.56],mats.pcb);B(rs,[-.8,1.12,.55],[.27,.08,.22],mats.chip);
+for(let i=0;i<6;i++)B(rs,[-1.1+i*.12,.12+1.02,.23],[.035,.12,.035],mats.silver);
+B(rs,[-.5,1.12,.55],[.18,.17,.4],mats.green);label(rs,'MAX3485',[-.8,1.48,.55]);
+// NC x2 separate modules
+const nc1=G('nc1','07 · NC module A','First NC module; exact board function/model not supplied.');
+B(nc1,[-.65,.98,1.35],[.68,.12,.48],mats.blue);B(nc1,[-.65,1.08,1.35],[.22,.08,.2],mats.chip);
+for(let i=0;i<4;i++)B(nc1,[-.87+i*.14,1.08,1.1],[.04,.12,.04],mats.silver);label(nc1,'NC A',[-.65,1.4,1.35]);
+const nc2=G('nc2','08 · NC module B','Second NC module; exact board function/model not supplied.');
+B(nc2,[.25,.98,1.35],[.68,.12,.48],mats.blue);B(nc2,[.25,1.08,1.35],[.22,.08,.2],mats.chip);
+for(let i=0;i<4;i++)B(nc2,[.03+i*.14,1.08,1.1],[.04,.12,.04],mats.silver);label(nc2,'NC B',[.25,1.4,1.35]);
+// motor driver, heatsink and terminals
+const driver=G('driver','09 · Motor driver','Illustrative motor power driver with heatsink fins, terminal block and indicator LEDs. Exact model/terminals not specified.');
+B(driver,[-.45,.15,-1.2],[1.55,.48,.95],mats.black);
+B(driver,[-.45,.42,-1.2],[1.28,.12,.78],mats.steel);
+for(let i=0;i<12;i++)B(driver,[-1.05+i*.11,.55,-1.2],[.045,.18,.72],mats.silver);
+B(driver,[-.45,.2,-.68],[1.25,.22,.16],mats.green);
+for(let i=0;i<5;i++)B(driver,[-.95+i*.25,.35,-.68],[.13,.2,.12],mats.silver);
+for(let i=0;i<3;i++)C(driver,[-.88+i*.22,.25,-.65],.035,.035,.035,mats.red);
+label(driver,'MOTOR DRIVER',[-.45,.92,-1.2]);
+// braking resistor
+const resistor=G('resistor','10 · Power / braking resistor','Finned resistor representation; resistance, power rating and thermal mounting require confirmation.');
+B(resistor,[1.65,.88,-1.0],[1.05,.22,.62],mats.steel);
+for(let i=0;i<10;i++)B(resistor,[1.2+i*.1,1.05,-1.0],[.045,.14,.72],mats.silver);
+for(let x of [1.35,1.95])B(resistor,[x,.7,-1],[.12,.18,.2],mats.black);label(resistor,'RESISTOR',[1.65,1.4,-1]);
+// emergency stop / power entry separate front panel
+const safety=G('safety','11 · Emergency stop & power entry','Front-panel emergency stop, power inlet and status indicator are shown as physical features only.');
+C(safety,[-2.55,.95,2.22],.19,.19,.2,mats.red,'z');C(safety,[-2.55,.95,2.34],.12,.12,.08,mats.red,'z');
+C(safety,[2.55,.95,2.22],.12,.12,.2,mats.green,'z');
+B(safety,[2.3,-1.1,-1.7],[.55,.3,.35],mats.black);
+// harness: schematic visual routes, deliberately not pin-to-pin
+const harness=G('harness','12 · Cable harness','Color-coded illustrative harness paths between functional groups. Not a pin-level wiring diagram.');
+wire(harness,[[-2.25,1.05,.48],[-2.1,.4,.2],[-1.7,.2,-.1],[-.8,.25,-.55],[-.45,.2,-.72]],.028,0xe74c3c);
+wire(harness,[[-2.25,1.05,1.2],[-1.8,.55,1.65],[-.8,.5,1.65],[-.8,1.0,.85]],.018,0x49a9ff);
+wire(harness,[[-.8,1.02,.8],[-.3,.72,.7],[.0,.55,1.25],[.25,1.0,1.35]],.018,0x49a9ff);
+wire(harness,[[-2.25,1.02,.55],[-1.8,.15,.0],[-.5,-.2,-.5],[-.45,.12,-1.2]],.025,0xe7c64a);
+wire(harness,[[-.8,1.02,.55],[-.7,.35,.1],[-.45,.2,-.7]],.018,0x44c58a);
+wire(harness,[[-.45,.15,-.7],[.3,.0,-.8],[1.1,-.2,-.7],[1.35,-.15,.1]],.035,0xd58bff);
+wire(harness,[[1.65,.8,-.7],[1.35,.2,-.2],[1.35,-.15,.1]],.026,0xe74c3c);
+wire(harness,[[-2.55,.95,2.2],[-2.5,.4,1.9],[-2.0,.25,1.7],[-1.75,.82,1.0]],.025,0xe7e7e7);
+// assembly hierarchy and hide shell logic
+const allParts=['chassis','shell','motor','transmission','drum','cable','electronics','esp32','max3485','nc1','nc2','driver','resistor','safety','harness'];
+const inner=allParts.filter(k=>k!=='shell');
+let state='assembled',focus='all';
+function setState(s){state=s;groups.shell.visible=(s==='assembled');for(let k of allParts)if(k!=='shell')groups[k].visible=true;
+if(s==='exploded'){groups.motor.position.x=-.45;groups.driver.position.x=-.25;groups.resistor.position.x=.25;groups.drum.position.z=.35;groups.esp32.position.y=.15;groups.max3485.position.y=.15;groups.nc1.position.y=.15;groups.nc2.position.y=.15;groups.shell.visible=true;groups.shell.position.y=3.1;}
+else{for(let k of allParts)groups[k].position.set(0,0,0)}
+document.getElementById('assembled').classList.toggle('active',s==='assembled');document.getElementById('strip').classList.toggle('active',s==='strip');document.getElementById('explode').classList.toggle('active',s==='exploded')}
+function show(k){focus=k;for(let id of allParts)groups[id].visible=(k==='all'||id===k||(['esp32','max3485','nc1','nc2','driver','resistor','harness'].includes(k)&&['electronics','chassis'].includes(id))||(k==='electronics'&&['esp32','max3485','nc1','nc2','driver','resistor','harness'].includes(id)));if(k==='shell')groups.chassis.visible=true;}
+document.getElementById('assembled').onclick=()=>{setState('assembled');show('all')};
+document.getElementById('strip').onclick=()=>{setState('strip');show('all')};
+document.getElementById('explode').onclick=()=>{setState('exploded');show('all')};
+document.getElementById('reset').onclick=()=>{camera.position.set(10,7.2,11);controls.target.set(0,0,0);controls.update()};
+const list=[['shell','Outer enclosure'],['chassis','Internal chassis'],['motor','Motor 1500 W'],['transmission','4:1 transmission'],['drum','Drum & bearings'],['cable','Cable & handle'],['driver','Motor driver'],['esp32','ESP32 controller'],['max3485','MAX3485'],['nc1','NC module A'],['nc2','NC module B'],['resistor','Power resistor'],['harness','Cable harness']];
+const cb=document.getElementById('componentButtons');for(let [id,n] of list){let b=document.createElement('button');b.className='wide';b.textContent=n;b.onclick=()=>{setState('strip');show(id)};cb.appendChild(b)}
+document.querySelector('[data-show="all"]').onclick=()=>{setState('strip');show('all')};
+// Raycast click to identify actual selected part
+const ray=new THREE.Raycaster(),mouse=new THREE.Vector2();
+renderer.domElement.addEventListener('pointerdown',e=>{const r=renderer.domElement.getBoundingClientRect();mouse.x=((e.clientX-r.left)/r.width)*2-1;mouse.y=-((e.clientY-r.top)/r.height)*2+1;ray.setFromCamera(mouse,camera);let hits=ray.intersectObjects(scene.children,true);let h=hits.find(x=>x.object.userData&&x.object.userData.label);if(h){let d=h.object.userData;tip.style.display='block';tip.style.left=Math.min(e.clientX-r.left+12,r.width-250)+'px';tip.style.top=Math.max(45,e.clientY-r.top-10)+'px';tip.innerHTML='<b>'+d.label+'</b><br>'+d.desc;setTimeout(()=>tip.style.display='none',5000)}});
+function resize(){let w=host.clientWidth,h=host.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h)}new ResizeObserver(resize).observe(host);resize();
+(function animate(){requestAnimationFrame(animate);controls.update();renderer.render(scene,camera)})();
+})();
+</script></body></html>
